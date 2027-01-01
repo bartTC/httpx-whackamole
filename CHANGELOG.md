@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-01
+
+### Added
+
+- Try both error policies in the [interactive demo](https://barttc.github.io/httpx-whackamole/) with 50,000 simulated API requests.
+
 ### Changed
 
 - Raised the minimum Python version from 3.9 to 3.11. CI and the local test runner now cover Python 3.11 through 3.15.
@@ -63,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Simple API**: Single context manager with policy object
 - **Production ready**: Battle-tested in production environments
 
-[Unreleased]: https://github.com/bartTC/httpx-whackamole/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/bartTC/httpx-whackamole/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bartTC/httpx-whackamole/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bartTC/httpx-whackamole/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bartTC/httpx-whackamole/commits/v1.0.0

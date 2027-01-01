@@ -15,7 +15,7 @@ from typing import Literal, Self
 
 import httpx
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = ["ErrorContext", "ErrorPolicy", "HttpxWhackamole"]
 
 
