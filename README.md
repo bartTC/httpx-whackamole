@@ -30,6 +30,8 @@ Best of all, it's safe by default - all errors are raised unless you explicitly 
 
 ## Installation
 
+Requires Python 3.11 or newer. CI tests Python 3.11 through 3.15.
+
 ```bash
 # Using uv
 uv add httpx-whackamole
@@ -39,6 +41,8 @@ pip install httpx-whackamole
 ```
 
 ## Quick Start
+
+Call `response.raise_for_status()` inside the `with` block. If the policy suppresses an exception, execution resumes **after** the block. Check `handler.error_occurred` there.
 
 ```python
 from http import HTTPStatus
@@ -78,17 +82,10 @@ def sync_remote_files(file_ids: list[str]) -> dict[str, bool]:
         with HttpxWhackamole(policy=policy) as handler:
             response = httpx.get(f"https://api.example.com/files/{file_id}")
             response.raise_for_status()
-            
-            if not handler.error_occurred:
-                process_file(response.json())
-                results[file_id] = True
-            else:
-                # Will retry in next run (could be network, 500, 429, etc.)
-                results[file_id] = False
+            process_file(response.json())
 
-    # Typically 49,950 succeed, 50 fail and get retried next run
-    success_rate = sum(results.values()) / len(results) * 100
-    print(f"Processed {success_rate:.1f}% successfully, will retry failures")
+        results[file_id] = not handler.error_occurred
+
     return results
 ```
 
@@ -99,6 +96,7 @@ def sync_remote_files(file_ids: list[str]) -> dict[str, bool]:
 ```python
 import httpx
 from http import HTTPStatus
+
 
 def fetch_data(url: str):
     """Fetch data, raising only auth and rate-limit errors."""
@@ -118,8 +116,6 @@ def fetch_data(url: str):
     except httpx.RequestError:
         # Network errors, timeouts, protocol errors - all transient, suppress
         return None
-    except ...:
-        raise
 ```
 
 #### With HttpxWhackamole
@@ -133,13 +129,15 @@ from whackamole import HttpxWhackamole, ErrorPolicy
 policy = ErrorPolicy(
     raise_for_status=(HTTPStatus.UNAUTHORIZED, HTTPStatus.TOO_MANY_REQUESTS)
 )
-    
+
+
 def fetch_data(url: str):
     """Fetch data, raising only auth and rate-limit errors."""
-    with HttpxWhackamole(policy=policy) as handler:
-        response = httpx.get(url)
+    with HttpxWhackamole(policy=policy):
+        response = httpx.get(url, timeout=30.0)
         response.raise_for_status()
-        return None if handler.error_occurred else response.json()
+        return response.json()
+    return None
 ```
 
 ### API Overview
@@ -147,31 +145,31 @@ def fetch_data(url: str):
 ```python
 from whackamole import HttpxWhackamole, ErrorPolicy, ErrorContext
 from http import HTTPStatus
+import httpx
 
-# The handler is a context manager with one attribute
-with HttpxWhackamole(policy=ErrorPolicy(...)) as handler:
-    # Make your HTTP calls here
-    response = httpx.get(...)
+policy = ErrorPolicy.raise_all_except(HTTPStatus.NOT_FOUND)
+with HttpxWhackamole(policy=policy) as handler:
+    response = httpx.get(url)
+    response.raise_for_status()
 
-    # Check if an error was suppressed
-    if handler.error_occurred:  # bool: True if error was suppressed
-        # Handle the suppressed error case
-        pass
+if handler.error_occurred:
+    print("Resource not found")
 
-# ErrorPolicy has two class methods for common patterns
-ErrorPolicy.default()                    # Returns policy that raises all errors
-ErrorPolicy.raise_all_except(404, 503)  # Returns policy that suppresses only these codes
+# Policies accept integers and HTTPStatus members.
+ErrorPolicy.default()  # Propagate every error
+ErrorPolicy.raise_all_except(404, 503)  # Suppress only these codes
+ErrorPolicy(raise_for_status=(401, 429))  # Also suppress network errors
 
-# Or create custom policies
-ErrorPolicy(raise_for_status=(401, 429))  # Explicit mode: raise only these
-ErrorPolicy(raise_for_status="all", suppress_for_status=(404,))  # Same as raise_all_except
 
 # Optional: Add callbacks for error tracking (e.g., Sentry)
 def on_error(ctx: ErrorContext):
     sentry_sdk.capture_exception(ctx.exception)
 
-with HttpxWhackamole(policy=policy, on_error=on_error) as handler:
-    response = httpx.get(...)
+
+with HttpxWhackamole(policy=policy, on_error=on_error):
+    response = httpx.get(url)
+    response.raise_for_status()
+
 
 # Or use subclassing for reusable configurations
 class SentryWhackamole(HttpxWhackamole):
@@ -194,7 +192,9 @@ To suppress non-critical errors and only raise critical ones:
 
 ```python
 # Only raise critical errors (401, 429)
-policy = ErrorPolicy(raise_for_status=(HTTPStatus.UNAUTHORIZED, HTTPStatus.TOO_MANY_REQUESTS))
+policy = ErrorPolicy(
+    raise_for_status=(HTTPStatus.UNAUTHORIZED, HTTPStatus.TOO_MANY_REQUESTS)
+)
 with HttpxWhackamole(policy=policy) as handler:
     response = httpx.get(url)
     response.raise_for_status()
@@ -215,7 +215,7 @@ with HttpxWhackamole(policy=policy) as handler:
 
 if handler.error_occurred:
     # File doesn't exist (404) - expected case
-    return None
+    print("File not found")
 # Any other error (500, network) propagates up
 ```
 
@@ -230,7 +230,7 @@ policy = ErrorPolicy(
         HTTPStatus.UNAUTHORIZED,
         HTTPStatus.FORBIDDEN,
         HTTPStatus.TOO_MANY_REQUESTS,
-        HTTPStatus.SERVICE_UNAVAILABLE
+        HTTPStatus.SERVICE_UNAVAILABLE,
     )
 )
 
@@ -246,9 +246,7 @@ Suppress multiple expected errors:
 ```python
 # Suppress 404, 403, and 503
 policy = ErrorPolicy.raise_all_except(
-    HTTPStatus.NOT_FOUND,
-    HTTPStatus.FORBIDDEN,
-    HTTPStatus.SERVICE_UNAVAILABLE
+    HTTPStatus.NOT_FOUND, HTTPStatus.FORBIDDEN, HTTPStatus.SERVICE_UNAVAILABLE
 )
 
 with HttpxWhackamole(policy=policy) as handler:
@@ -261,6 +259,9 @@ with HttpxWhackamole(policy=policy) as handler:
 ### API Client with Retry Logic
 
 ```python
+import asyncio
+
+
 async def fetch_with_retry(url: str, max_retries: int = 3):
     """Fetch data with automatic retry for transient errors."""
     # Only raise critical errors, suppress transient ones for retry
@@ -268,17 +269,16 @@ async def fetch_with_retry(url: str, max_retries: int = 3):
         raise_for_status=(HTTPStatus.UNAUTHORIZED, HTTPStatus.TOO_MANY_REQUESTS)
     )
 
-    for attempt in range(max_retries):
-        with HttpxWhackamole(policy=policy) as handler:
-            async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient() as client:
+        for attempt in range(max_retries):
+            with HttpxWhackamole(policy=policy):
                 response = await client.get(url)
                 response.raise_for_status()
-                if not handler.error_occurred:
-                    return response.json()
+                return response.json()
 
-        # Transient error occurred, wait before retry
-        if attempt < max_retries - 1:
-            await asyncio.sleep(2 ** attempt)
+            # Transient error occurred, wait before retry
+            if attempt < max_retries - 1:
+                await asyncio.sleep(2**attempt)
 
     return None  # All retries exhausted
 ```
@@ -293,12 +293,15 @@ def verify_remote_file_exists(url: str) -> bool:
     with HttpxWhackamole(policy=policy) as handler:
         response = httpx.head(url)
         response.raise_for_status()
-        return not handler.error_occurred
+    return not handler.error_occurred
 ```
 
 ### Batch Processing
 
 ```python
+from typing import Any
+
+
 def process_urls(urls: list[str]) -> dict[str, Any]:
     """Process multiple URLs, continuing on non-critical errors."""
     # Suppress all errors except authentication issues
@@ -309,10 +312,7 @@ def process_urls(urls: list[str]) -> dict[str, Any]:
         with HttpxWhackamole(policy=policy) as handler:
             response = httpx.get(url)
             response.raise_for_status()
-            if not handler.error_occurred:
-                results[url] = response.json()
-            else:
-                results[url] = None  # Mark as failed but continue
+        results[url] = None if handler.error_occurred else response.json()
 
     return results
 ```
@@ -329,6 +329,7 @@ Execute custom code on errors or successful requests using callbacks. This is pa
 import sentry_sdk
 from whackamole import HttpxWhackamole, ErrorContext, ErrorPolicy
 
+
 class SentryWhackamole(HttpxWhackamole):
     """Handler that automatically sends errors to Sentry."""
 
@@ -340,6 +341,7 @@ class SentryWhackamole(HttpxWhackamole):
     def on_success(self):
         """Track successful requests (optional)."""
         sentry_sdk.add_breadcrumb(category="http", message="Request succeeded")
+
 
 # Use it just like HttpxWhackamole
 policy = ErrorPolicy(raise_for_status=(HTTPStatus.UNAUTHORIZED,))
@@ -360,6 +362,7 @@ def send_to_sentry(ctx: ErrorContext):
         # Critical error - log as error
         sentry_sdk.capture_exception(ctx.exception, level="error")
 
+
 policy = ErrorPolicy(raise_for_status=(HTTPStatus.UNAUTHORIZED,))
 with HttpxWhackamole(policy=policy, on_error=send_to_sentry) as handler:
     response = httpx.get(url)
@@ -373,10 +376,10 @@ The `ErrorContext` object passed to `on_error` callbacks provides:
 ```python
 @dataclass
 class ErrorContext:
-    exception: BaseException       # The caught exception
-    was_suppressed: bool           # True if suppressed, False if will be raised
+    exception: BaseException  # The caught exception
+    was_suppressed: bool  # True if suppressed, False if will be raised
     request: httpx.Request | None  # The HTTP request (when available)
-    response: httpx.Response | None # The HTTP response (HTTPStatusError only)
+    response: httpx.Response | None  # The HTTP response (HTTPStatusError only)
 
     @property
     def status_code(self) -> int | None:
@@ -393,8 +396,20 @@ class ErrorContext:
 
 ### Error Types Handled
 
-- **HTTPStatusError**: HTTP response errors (4xx, 5xx)
+- **HTTPStatusError**: Non-2xx responses passed to `raise_for_status()`, including redirects
 - **Network errors**: Timeouts, connection failures
 - **Non-HTTP errors**: Propagated unchanged (e.g., ValueError)
+
+## Development
+
+Run the checks locally with [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv run --python 3.15 pytest --cov=whackamole --cov-branch --cov-report=term-missing
+./runtests.sh -q  # Run on every supported Python version
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy whackamole.py tests.py
+```
 
 See the [Changelog](CHANGELOG.md) for a full list of changes.

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Raised the minimum Python version from 3.9 to 3.11. CI and the local test runner now cover Python 3.11 through 3.15.
+- Updated type hints to accept both integer status codes and `HTTPStatus` members and preserve subclass types in `with` blocks.
+- Limited the wheel to the library module and distribution metadata.
+
+### Fixed
+
+- Reusing a handler now clears `error_occurred` at the start of each block.
+- Error callbacks receive `request=None` when HTTPX has no request attached. The original error still follows the configured policy.
+- Instance callbacks take precedence over subclass methods even when the callable evaluates to false.
+- Corrected examples to check for suppressed errors after the `with` block.
+
 ## [1.1.0] - 2025-11-21
 
 ### Added
