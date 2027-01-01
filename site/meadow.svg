@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 530" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <g id="grass">
+      <path d="M-21 0q1-6 10-1l-9-17Q-6-12-5-7Q-5-19 1-25Q5-19 4-8Q9-16 20-15L10-3Q21-7 23 0" fill="#69b537"/>
+      <path d="M-7 0l-7-10 12 8 2-17 1 17 12-10-6 12" fill="#8ed334"/>
+    </g>
+    <g id="daisy">
+      <path fill="#489d3f" d="M-3 3Q-7-17-24-16Q-22-3-3 3M1 0Q5-16 23-10Q21 0 1 0"/>
+      <path fill="none" stroke="#419042" stroke-width="4" d="M0 0L-3-30"/>
+      <g transform="translate(-4 -32)" fill="currentColor">
+        <ellipse rx="7" ry="17"/><ellipse rx="7" ry="17" transform="rotate(60)"/><ellipse rx="7" ry="17" transform="rotate(120)"/>
+        <circle r="7" fill="#ffa72b"/><circle cy="-2" r="5" fill="#ffe333"/>
+      </g>
+    </g>
+    <g id="flowers" color="white">
+      <use href="#grass" x="-29"/><use href="#daisy"/>
+      <use href="#daisy" transform="translate(24 9) rotate(24) scale(.8)"/>
+      <use href="#daisy" transform="translate(-29 14) rotate(-17) scale(.7)" color="#fff79b"/>
+    </g>
+    <g id="dots" fill="#e0f786">
+      <ellipse cx="22" cy="8" rx="5" ry="3"/><ellipse cx="-5" cy="13" rx="8" ry="3"/><ellipse cx="4" cy="-2" rx="4" ry="3"/>
+    </g>
+    <g id="patch">
+      <use href="#dots" x="30" y="15"/><use href="#grass" transform="translate(90 56) scale(.5)"/>
+      <use href="#dots" x="132" y="125"/><use href="#grass" x="11" y="100"/>
+      <use href="#grass" transform="translate(192 20) scale(.77)"/>
+    </g>
+    <g id="border">
+      <path d="M0 0Q51 72 170 110T195 229Q121 265 203 338T471 530H0Z" fill="#75c742" opacity=".33"/>
+      <path d="M0 200Q27 350 82 340T168 395Q142 449 308 530H0Z" fill="#66b436" opacity=".42"/>
+      <use href="#patch" x="70" y="90"/><use href="#patch" x="10" y="250"/><use href="#patch" x="190" y="356"/>
+      <use href="#grass" transform="translate(316 335) scale(.65)"/>
+      <use href="#flowers" transform="translate(215 60) scale(.6)"/>
+      <use href="#flowers" transform="translate(320 235) rotate(-8) scale(.8)"/>
+      <use href="#daisy" transform="translate(181 330) rotate(-9)" color="#ff9397"/>
+      <use href="#grass" transform="translate(203 333) scale(1.3)"/>
+      <use href="#flowers" transform="translate(62 458) scale(1.8)"/>
+      <use href="#grass" transform="translate(262 516) scale(1.65)"/>
+      <use href="#daisy" transform="translate(373 482) rotate(23) scale(1.1)" color="#fff"/>
+    </g>
+  </defs>
+  <use href="#border"/><use href="#border" transform="translate(1440 -29) scale(-1 1.06)"/>
+  <use href="#patch" transform="translate(524 131) rotate(24) scale(.55)"/>
+  <use href="#patch" transform="translate(990 70) scale(-.58 .6)"/>
+  <use href="#dots" x="770" y="476"/><use href="#dots" x="690" y="255"/>
+  <use href="#grass" transform="translate(596 368) scale(.73)"/>
+  <use href="#grass" transform="translate(867 285) scale(.7)"/>
+  <use href="#daisy" transform="translate(838 409) scale(.65)" color="#fff"/>
+  <use href="#daisy" transform="translate(622 208) scale(.48)" color="#fff"/>
+  <use href="#grass" x="1107" y="69"/><use href="#dots" x="392" y="105"/>
+</svg>

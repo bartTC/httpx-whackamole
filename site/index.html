@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>httpx-whackamole · Pick your exceptions</title>
+  <meta name="description" content="Play whack-a-mole with 50,000 simulated API requests. Then let a Python context manager handle your HTTPX errors.">
+  <link rel="canonical" href="https://barttc.github.io/httpx-whackamole/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://barttc.github.io/httpx-whackamole/">
+  <meta property="og:site_name" content="httpx-whackamole">
+  <meta property="og:title" content="httpx-whackamole · Pick your exceptions">
+  <meta property="og:description" content="Play whack-a-mole with 50,000 simulated API requests. Then let a Python context manager handle your HTTPX errors.">
+  <meta property="og:image" content="https://barttc.github.io/httpx-whackamole/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A wooden hammer hovers over three moles holding HTTP status codes 404, 401 and 503. 50,000 API requests. One hammer. Good luck.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://barttc.github.io/httpx-whackamole/",
+    "name": "httpx-whackamole · Pick your exceptions",
+    "description": "Play whack-a-mole with 50,000 simulated API requests. Then let a Python context manager handle your HTTPX errors.",
+    "inLanguage": "en",
+    "primaryImageOfPage": {
+      "@type": "ImageObject",
+      "contentUrl": "https://barttc.github.io/httpx-whackamole/og-card.png",
+      "width": 1200,
+      "height": 630
+    },
+    "mainEntity": {
+      "@type": "SoftwareSourceCode",
+      "name": "httpx-whackamole",
+      "description": "A Python context manager for choosing which HTTPX errors to suppress and which to raise.",
+      "programmingLanguage": "Python",
+      "runtimePlatform": "Python 3.11+",
+      "codeRepository": "https://github.com/bartTC/httpx-whackamole",
+      "sameAs": "https://pypi.org/project/httpx-whackamole/",
+      "license": "https://github.com/bartTC/httpx-whackamole/blob/main/LICENSE",
+      "author": {
+        "@type": "Person",
+        "name": "Martin Mahner"
+      }
+    }
+  }
+  </script>
+
+  <link rel="icon" href="mallet.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.2c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/>
+    </symbol>
+  </svg>
+  <main>
+    <section class="game" id="game" aria-label="Whack-a-mole game">
+      <nav aria-label="Main">
+        <button id="sound" class="round" type="button" aria-label="Sound" title="Sound" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+            <path class="off" d="M16 10l5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+          </svg>
+        </button>
+        <button id="reset" class="round" type="button" aria-label="Restart game" title="Restart game">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 .8 6M4 4v6h6"/></svg>
+        </button>
+        <a class="pill" href="https://github.com/bartTC/httpx-whackamole"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      </nav>
+      <header>
+        <h1>httpx-<span>whackamole</span></h1>
+        <p>You have <strong>50,000</strong> API requests to process. Good luck.</p>
+      </header>
+      <div class="score">
+        <div>Requests <span><b id="requests">00000</b><small> / 50,000</small></span></div>
+        <div>Suppressed <span><b id="suppressed">00000</b></span></div>
+        <div>Time left <span><b id="time">6h 42m</b></span></div>
+      </div>
+      <div id="field" role="group" aria-label="Whack a mole to suppress its error">
+        <button type="button" class="primary" id="automate" hidden>
+          <svg aria-hidden="true" viewBox="0 0 32 40">
+            <path d="M17 2H30L19 16H29L6 38L12 23H2Z" fill="#ffda42" stroke="#382134"/>
+            <path d="M18 5H24L19 7L10 17Z" fill="#fff5a2" stroke="none"/>
+          </svg>
+          Automate the rest
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 7 7-7 7m10-14 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <template id="burrow">
+        <div class="burrow">
+          <button type="button" class="mole" disabled>
+            <img width="200" height="160" alt="" draggable="false">
+            <span></span>
+          </button>
+          <div class="effect" aria-hidden="true"></div>
+        </div>
+      </template>
+      <div class="controls">
+        <p id="hint"><img src="mallet.svg" alt="" width="42" height="42">Whack a mole to suppress an error!</p>
+        <p id="manual" hidden>Or keep whacking. See you in <span id="estimate"></span>!</p>
+        <div id="policy" hidden>
+          <div class="policy-line">
+            <code id="python"></code>
+            <button type="button" id="pause">Pause</button>
+          </div>
+          <div class="choices">
+            <select id="mode" aria-label="Policy">
+              <option value="suppress">Suppress only</option>
+              <option value="raise">Raise only</option>
+            </select>
+            <div id="codes" role="group" aria-label="HTTP status codes"></div>
+          </div>
+          <p id="explanation" aria-live="polite"></p>
+        </div>
+        <div id="complete" hidden>
+          <strong>50,000 requests later…</strong>
+          <button type="button" class="primary" id="replay">Run again</button>
+        </div>
+      </div>
+      <p class="sr" id="status" role="status"></p>
+      <noscript>JavaScript runs the game. <a href="#install">Skip to installation and examples</a>.</noscript>
+    </section>
+    <article>
+      <section id="install">
+        <div class="miner" aria-hidden="true"><img src="mole.svg#worker" alt=""><span>&gt;_</span></div>
+        <h2>Retire the hammer.</h2>
+        <p><strong>httpx-whackamole</strong> is a Python context manager for HTTPX. Choose which errors to suppress and let the rest reach your caller. By default, every error gets through.</p>
+        <h3>Install <small>Python 3.11+</small></h3>
+        <div class="terminal">
+          <div><code>uv add httpx-whackamole</code></div>
+          <div><code>pip install httpx-whackamole</code></div>
+        </div>
+      </section>
+      <section id="examples">
+        <h2>Examples</h2>
+        <div class="tabs" role="group" aria-label="Choose a Python example">
+          <button type="button" aria-pressed="true">Suppress a 404</button>
+          <button type="button" aria-pressed="false">Raise 401 &amp; 429</button>
+          <button type="button" aria-pressed="false">Log errors</button>
+        </div>
+        <div class="example">
+          <p>Checking whether a file exists? A 404 answers your question. A timeout or a server error still raises an exception.</p>
+          <pre><code><i>import</i> httpx
+<i>from</i> whackamole <i>import</i> ErrorPolicy, HttpxWhackamole
+
+policy = ErrorPolicy.<b>raise_all_except</b>(<em>404</em>)
+<i>with</i> HttpxWhackamole(policy=policy) <i>as</i> handler:
+    response = httpx.head(<s>"https://example.com/file"</s>)
+    response.raise_for_status()
+
+file_exists = <i>not</i> handler.error_occurred</code></pre>
+        </div>
+        <div class="example">
+          <p>Stop on authentication or rate-limit errors. All other HTTPX errors, including timeouts and connection failures, are suppressed here.</p>
+          <pre><code><i>import</i> httpx
+<i>from</i> whackamole <i>import</i> ErrorPolicy, HttpxWhackamole
+
+policy = ErrorPolicy(raise_for_status=(<em>401</em>, <em>429</em>))
+
+<i>def</i> <b>fetch_data</b>(url: str):
+    <i>with</i> HttpxWhackamole(policy=policy):
+        response = httpx.get(url, timeout=<em>30.0</em>)
+        response.raise_for_status()
+        <i>return</i> response.json()
+    <i>return</i> None</code></pre>
+        </div>
+        <div class="example">
+          <p>The callback sees both suppressed and raised HTTPX errors. For network failures, <code>ctx.status_code</code> is <code>None</code>.</p>
+          <pre><code><i>import</i> httpx
+<i>from</i> whackamole <i>import</i> ErrorContext, ErrorPolicy, HttpxWhackamole
+
+<i>def</i> <b>on_error</b>(ctx: ErrorContext):
+    print(ctx.status_code, ctx.was_suppressed)
+
+policy = ErrorPolicy.raise_all_except(<em>404</em>)
+<i>with</i> HttpxWhackamole(policy=policy, on_error=on_error):
+    response = httpx.get(<s>"https://example.com/data"</s>)
+    response.raise_for_status()</code></pre>
+        </div>
+        <p>Call <code>raise_for_status()</code> inside the <code>with</code> block. After a suppressed error, execution resumes just after the block.</p>
+        <a class="pill" href="https://github.com/bartTC/httpx-whackamole#readme"><svg aria-hidden="true"><use href="#github"/></svg>Read the full README on GitHub ↗</a>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <a href="#game">Back to the meadow ↑</a>
+    <p>No moles were harmed during the handling of these exceptions.</p>
+  </footer>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# httpx-whackamole
+# [![httpx-whackamole](https://raw.githubusercontent.com/bartTC/httpx-whackamole/main/.github/header.svg)](https://barttc.github.io/httpx-whackamole/ "Play the game")
 
 A policy-based error handling pattern for httpx HTTP operations. The "whackamole" pattern lets you selectively suppress or raise HTTP errors based on configurable policies - like the whack-a-mole game where you decide which errors to "whack" (suppress) and which to let through.
 

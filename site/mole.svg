@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#382331" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .costume { display: none }
+    .costume:target { display: inline }
+    #tea:target ~ .mole, #tea:target ~ .eyes, #sleepy:target ~ .eyes, #guard:target ~ .eyes,
+    #tired:target ~ .eyes, #worker:target ~ .eyes { display: none }
+  </style>
+  <defs>
+    <linearGradient id="fur" x1=".3" y1="0" x2=".6" y2="1">
+      <stop stop-color="#956350"/><stop offset=".52" stop-color="#704135"/><stop offset="1" stop-color="#4c2b2c"/>
+    </linearGradient>
+    <linearGradient id="snout" x2="0" y2="1">
+      <stop stop-color="#ffac94"/><stop offset="1" stop-color="#f56166"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x2=".2" y2="1">
+      <stop stop-color="#9bf2e0"/><stop offset="1" stop-color="#32aba7"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse rx="6.8" ry="10" fill="#281927" stroke="none"/>
+      <circle cx="-2" cy="-4" r="2.6" fill="white" stroke="none"/>
+    </g>
+    <g id="paw" fill="#ffb193">
+      <path d="M-14 3C-18-20 13-21 15-1Q18 14 10 12Q6 20 0 15Q-7 19-9 12Q-15 13-14 3Z"/>
+      <path stroke-width="2.6" d="M-9 12L-9 5M0 15L-1 6M10 12L8 4"/>
+    </g>
+    <g id="shades">
+      <path d="M-1 1Q-1-6 39-2C45 0 36 25 21 24C6 24 1 11-1 1Z" fill="#292238"/>
+      <path d="M5 3l12-1L9 14M15 17L25 2h5L19 19" fill="#72688d" stroke="none"/>
+    </g>
+  </defs>
+  <g id="tea" class="costume">
+    <g stroke="white" stroke-width="5">
+      <path d="M79 33c-12-10 5-11-3-21M105 21c-11-10 6-10 0-19"/>
+    </g>
+    <path d="M140 69Q184 45 183 82Q178 114 144 114L141 102Q169 103 170 80Q171 65 146 86Z" fill="#70dbcd"/>
+    <path d="M64 69C61 91 45 84 33 60L10 67Q25 70 29 92Q34 116 60 118Q67 138 100 139C171 141 167 72 135 58L68 58Z" fill="url(#ceramic)"/>
+    <path d="M71 72Q55 89 69 102" stroke="#dbfff7" stroke-width="6"/>
+    <path d="M62 59Q63 43 94 40Q81 26 101 26Q121 26 108 40Q137 43 141 59Q107 66 62 59Z" fill="#70dbcd"/>
+    <path d="M10 67Q5 58 33 60Q36 65 10 67Z" fill="#298185"/>
+    <use href="#eye" x="85" y="86"/><use href="#eye" x="127" y="86"/>
+    <path d="M99 93q6 9 13 0"/>
+    <path d="M72 96h6m56 0h6" stroke="#ff9790" stroke-width="6"/>
+  </g>
+  <g class="mole">
+    <path d="M40 143Q30 114 43 75Q45 21 91 20L87 12Q97 11 106 18Q113 9 124 12L118 22Q158 32 158 78Q172 121 158 143Z" fill="url(#fur)"/>
+    <path d="M52 62Q58 35 82 32M117 32l7 3" stroke="#bb8262" stroke-width="6"/>
+    <path d="M53 109C38 77 79 74 100 58C124 78 162 78 146 110L128 135H70Z" fill="#ffdbad" stroke="none"/>
+    <path d="M68 76l-7-2m77 2 6-2" stroke="#f08c76" stroke-width="6"/>
+    <path d="M53 85L30 81M52 92L33 96M147 85L170 81M148 92L167 96" stroke-width="3"/>
+    <path d="M92 88v7q6 6 8 0q5 6 8 0v-7" fill="#fffbed" stroke-width="2.6"/>
+    <path d="M83 84Q92 94 100 82Q109 94 117 84" stroke-width="3.5"/>
+    <path d="M80 68C80 55 120 55 120 68Q120 78 100 82Q80 78 80 68Z" fill="url(#snout)"/>
+    <path d="M89 67q3-3 9-2" stroke="#ffe0bf"/>
+    <path d="M63 93l-20 44m94-44 20 44" stroke="#633729" stroke-width="9"/>
+  </g>
+  <g id="guard" class="costume">
+    <path d="M50 53Q100 43 150 53M95 53H105" stroke-width="6"/>
+    <use href="#shades" transform="translate(55 49)"/><use href="#shades" transform="translate(145 49) scale(-1 1)"/>
+    <path d="M37 101L62 89L96 125L137 88L162 100L169 142H30Z" fill="#353047"/>
+    <path d="M65 91L54 108L64 106L59 114L94 127M136 91L146 108L136 106L141 114L106 127" fill="#615b76" stroke-width="3"/>
+    <path d="M44 70q-12-10-12 5q0 12 11 6M35 83q-15 28 8 42" stroke="#2e2339" stroke-width="6"/>
+  </g>
+  <g id="lost" class="costume">
+    <path d="M62 39l14 3m40-4 14-7" stroke="#382331" stroke-width="5"/>
+    <g transform="translate(-5 0) scale(.88)">
+      <path d="M51 112L16 94L10 126L31 138L52 133L71 146L80 108L59 97Z" fill="#fff0b8" stroke-width="3"/>
+      <path d="M39 106L31 136M59 100L52 133" stroke="#d3a665" stroke-width="2"/>
+      <path d="M19 119Q25 103 37 120T64 113" stroke="#749d67" stroke-dasharray="3 5" stroke-width="3"/>
+      <path d="M59 107l11 12m-1-12-10 11" stroke="#e9593f"/>
+    </g>
+    <path d="M153 23c-3-18 25-16 21 0q-2 5-9 7l-2 4m-2 10h.2" stroke-width="7"/>
+  </g>
+  <g id="tired" class="costume">
+    <path d="M60 60Q70 79 80 60M120 60Q130 79 140 60" fill="#b78275" stroke="none"/>
+    <use href="#eye" x="70" y="56"/><use href="#eye" x="130" y="56"/>
+    <path d="M59 52H81M119 52H141" stroke-width="5"/>
+    <g transform="translate(46 1) scale(.83)">
+      <path d="M160 102Q184 96 181 111Q180 123 161 122" stroke-width="9"/>
+      <path d="M160 102Q184 96 181 111Q180 123 161 122" stroke="#fff4e0" stroke-width="3"/>
+      <path d="M121 98H166L160 133H127Z" fill="#fff4e0"/>
+      <ellipse cx="143" cy="98" rx="22.5" ry="5" fill="#633a2f" stroke-width="3"/>
+      <path d="M148 86Q140 79 150 74T151 61M162 90Q156 84 163 78" stroke="#fff" stroke-width="4"/>
+      <path d="M136 112q0-6 7-2q7-4 7 2l-7 8Z" fill="#f35b46" stroke="none"/>
+    </g>
+  </g>
+  <g id="sleepy" class="costume">
+    <path d="M60 59q10 10 19-1m42 0q9 11 19 1"/>
+    <path d="M47 48Q94 11 155 43Q182 20 176 9Q160 20 130 11Q57-7 47 48Z" fill="#8f80e2"/>
+    <path d="M46 51Q96 26 154 47L151 34Q90 10 46 39Z" fill="#eadbff" stroke-width="3"/>
+    <circle cx="176" cy="15" r="9" fill="#fff9cc"/>
+  </g>
+  <g id="busy" class="costume">
+    <path d="M149 36q22-23 42-11l-23 12 18 14q-21 2-37-15M46 37Q100 25 154 32L157 43Q80 39 44 50Z" fill="#ff6145"/>
+    <path d="M56 41l63-5" stroke="#ffad75"/>
+    <path d="M83 89Q88 80 99 84L114 89L111 95L97 94Q89 106 83 89Z" fill="#ffcd41" stroke-width="3"/>
+    <path d="M39 53q-21 22-4 22q12-1 4-22" fill="#8eeaff" stroke-width="3"/>
+  </g>
+  <g id="worker" class="costume">
+    <path d="M42 46Q52 0 96 6Q146 0 154 44L164 47L161 53H35V46Z" fill="#ffc731"/>
+    <path d="M87 30V6Q100 0 112 6V30M50 43H150" stroke="#ad5d27"/>
+    <use href="#eye" x="70" y="63"/><use href="#eye" x="130" y="63"/>
+  </g>
+  <g class="eyes"><use href="#eye" x="70" y="56"/><use href="#eye" x="130" y="56"/></g>
+  <g fill="#ffefba">
+    <rect x="44" y="104" width="112" height="51" rx="9" fill="#cd8247"/>
+    <rect x="44" y="100" width="112" height="49" rx="9"/>
+    <path d="M55 106h88" stroke="#fffce1"/>
+  </g>
+  <use href="#paw" transform="translate(47 110) rotate(-23)"/>
+  <use href="#paw" transform="translate(153 110) rotate(23)"/>
+</svg>
