@@ -86,9 +86,10 @@ def test_raise_all_except_matches_integer_statuses(status: int) -> None:
     assert handler.error_occurred
 
 
-def test_raise_all_except_propagates_other_statuses() -> None:
-    """Suppressing missing resources leaves server errors visible."""
-    policy = ErrorPolicy.raise_all_except(HTTPStatus.NOT_FOUND)
+@pytest.mark.parametrize("codes", [(404,), (404, 403, 503)])
+def test_raise_all_except_propagates_other_statuses(codes: tuple[int, ...]) -> None:
+    """A 500 propagates unless it is explicitly suppressed."""
+    policy = ErrorPolicy.raise_all_except(*codes)
     with (
         pytest.raises(httpx.HTTPStatusError) as raised,
         HttpxWhackamole(policy) as handler,
@@ -149,13 +150,20 @@ def test_explicit_policy_raises_listed_statuses(
 
 
 @pytest.mark.parametrize("status", [404, 500])
+@pytest.mark.parametrize(
+    "codes",
+    [
+        (HTTPStatus.UNAUTHORIZED,),
+        (HTTPStatus.UNAUTHORIZED, HTTPStatus.TOO_MANY_REQUESTS),
+    ],
+)
 def test_batch_records_failed_and_successful_requests(
-    httpx_mock: HTTPXMock, status: int
+    httpx_mock: HTTPXMock, status: int, codes: tuple[int, ...]
 ) -> None:
     """Suppressed errors resume after the block and preserve the next result."""
     httpx_mock.add_response(status_code=status)
     httpx_mock.add_response(json={"id": 2})
-    policy = ErrorPolicy(raise_for_status=(HTTPStatus.UNAUTHORIZED,))
+    policy = ErrorPolicy(raise_for_status=codes)
     results = []
     with httpx.Client() as client:
         for index in (1, 2):
@@ -218,6 +226,7 @@ def test_propagated_status_callback_receives_original_exception() -> None:
             response=response,
         )
     ]
+    assert errors[0].status_code == 500
 
 
 def test_explicit_policy_suppresses_timeout_with_request() -> None:
